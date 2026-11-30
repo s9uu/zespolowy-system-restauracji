@@ -41,7 +41,7 @@ Jeśli przy projektach jest dopisek „(zwolniony)”, kliknij je prawym przycis
 
 Api przy starcie zakłada dwa konta startowe: pracownik@przystole.test i admin@przystole.test. Hasła do nich każdy wymyśla sam i zapisuje w User Secrets, czyli w pliku na swoim komputerze, poza repozytorium. Dzięki temu hasła nie trafiają na GitHuba.
 
-1. W Eksploratorze rozwiązań kliknij prawym przyciskiem projekt Restauracja.Api i wybierz „Zarządzaj tajnymi danymi użytkownika” (po angielsku „Manage User Secrets”).
+1. W Eksploratorze rozwiązań kliknij prawym przyciskiem projekt Restauracja.Api i wybierz „Zarządzaj kluczami tajnymi użytkownika” (po angielsku „Manage User Secrets”).
 2. Otworzy się plik secrets.json. Zastąp całą jego zawartość poniższym tekstem, a w miejsce twoje-haslo-1 i twoje-haslo-2 wpisz swoje hasła. Plik musi być poprawnym JSON-em, inaczej Api się nie uruchomi.
 
 ```json
