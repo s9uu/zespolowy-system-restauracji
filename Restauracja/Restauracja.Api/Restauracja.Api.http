@@ -61,6 +61,67 @@ Content-Type: application/json
 
 ###
 
+# Cena ujemna: 400.
+POST {{Restauracja.Api_HostAddress}}/api/admin/dania
+Content-Type: application/json
+
+{
+  "nazwa": "Barszcz czerwony",
+  "kategoriaId": 1,
+  "cena": -15.00
+}
+
+###
+
+# Cena powyżej 1000 zł: 400.
+POST {{Restauracja.Api_HostAddress}}/api/admin/dania
+Content-Type: application/json
+
+{
+  "nazwa": "Barszcz czerwony",
+  "kategoriaId": 1,
+  "cena": 1500.00
+}
+
+###
+
+# Cena z trzema miejscami po przecinku: 400.
+POST {{Restauracja.Api_HostAddress}}/api/admin/dania
+Content-Type: application/json
+
+{
+  "nazwa": "Barszcz czerwony",
+  "kategoriaId": 1,
+  "cena": 15.999
+}
+
+###
+
+# Nazwa dłuższa niż 100 znaków: 400.
+POST {{Restauracja.Api_HostAddress}}/api/admin/dania
+Content-Type: application/json
+
+{
+  "nazwa": "Barszcz czerwony z uszkami, krokietem z kapustą i grzybami, pasztecikiem, śmietaną oraz świeżym koperkiem",
+  "kategoriaId": 1,
+  "cena": 15.00
+}
+
+###
+
+# Porcja dłuższa niż 30 znaków: 400.
+POST {{Restauracja.Api_HostAddress}}/api/admin/dania
+Content-Type: application/json
+
+{
+  "nazwa": "Barszcz czerwony",
+  "kategoriaId": 1,
+  "cena": 15.00,
+  "porcja": "duży talerz barszczu z uszkami i krokietem"
+}
+
+###
+
 # Wpisz Id zwrócone przez POST.
 PUT {{Restauracja.Api_HostAddress}}/api/admin/dania/9
 Content-Type: application/json
@@ -119,6 +180,152 @@ Content-Type: application/json
 
 ###
 
+# Imię z samych spacji: 400.
+POST {{Restauracja.Api_HostAddress}}/api/zamowienia
+Content-Type: application/json
+
+{
+  "imieKlienta": "   ",
+  "sposobOdbioru": 1,
+  "pozycje": [ { "danieId": 1, "ilosc": 1 } ]
+}
+
+###
+
+# Imię dłuższe niż 50 znaków: 400.
+POST {{Restauracja.Api_HostAddress}}/api/zamowienia
+Content-Type: application/json
+
+{
+  "imieKlienta": "Anna Maria Katarzyna Aleksandra Konstancja Wiśniewska",
+  "sposobOdbioru": 1,
+  "pozycje": [ { "danieId": 1, "ilosc": 1 } ]
+}
+
+###
+
+# Bez sposobu odbioru: 400.
+POST {{Restauracja.Api_HostAddress}}/api/zamowienia
+Content-Type: application/json
+
+{
+  "imieKlienta": "Tomek",
+  "pozycje": [ { "danieId": 1, "ilosc": 1 } ]
+}
+
+###
+
+# Sposób odbioru 5, a są tylko 0 i 1: 400.
+POST {{Restauracja.Api_HostAddress}}/api/zamowienia
+Content-Type: application/json
+
+{
+  "imieKlienta": "Tomek",
+  "sposobOdbioru": 5,
+  "pozycje": [ { "danieId": 1, "ilosc": 1 } ]
+}
+
+###
+
+# Pusty koszyk: 400.
+POST {{Restauracja.Api_HostAddress}}/api/zamowienia
+Content-Type: application/json
+
+{
+  "imieKlienta": "Tomek",
+  "sposobOdbioru": 1,
+  "pozycje": []
+}
+
+###
+
+# Ilość 0: 400.
+POST {{Restauracja.Api_HostAddress}}/api/zamowienia
+Content-Type: application/json
+
+{
+  "imieKlienta": "Tomek",
+  "sposobOdbioru": 1,
+  "pozycje": [ { "danieId": 1, "ilosc": 0 } ]
+}
+
+###
+
+# Ilość 21, a najwięcej jest 20: 400.
+POST {{Restauracja.Api_HostAddress}}/api/zamowienia
+Content-Type: application/json
+
+{
+  "imieKlienta": "Tomek",
+  "sposobOdbioru": 1,
+  "pozycje": [ { "danieId": 1, "ilosc": 21 } ]
+}
+
+###
+
+# To samo danie dwa razy po 15, razem 30: 400.
+POST {{Restauracja.Api_HostAddress}}/api/zamowienia
+Content-Type: application/json
+
+{
+  "imieKlienta": "Tomek",
+  "sposobOdbioru": 1,
+  "pozycje": [
+    { "danieId": 1, "ilosc": 15 },
+    { "danieId": 1, "ilosc": 15 }
+  ]
+}
+
+###
+
+# Pusta pozycja w koszyku: 400.
+POST {{Restauracja.Api_HostAddress}}/api/zamowienia
+Content-Type: application/json
+
+{
+  "imieKlienta": "Tomek",
+  "sposobOdbioru": 1,
+  "pozycje": [ null ]
+}
+
+###
+
+# Nie ma dania 999: 400.
+POST {{Restauracja.Api_HostAddress}}/api/zamowienia
+Content-Type: application/json
+
+{
+  "imieKlienta": "Tomek",
+  "sposobOdbioru": 1,
+  "pozycje": [ { "danieId": 999, "ilosc": 1 } ]
+}
+
+###
+
+# Danie usunięte przez DELETE wyżej (to samo Id): 400.
+POST {{Restauracja.Api_HostAddress}}/api/zamowienia
+Content-Type: application/json
+
+{
+  "imieKlienta": "Tomek",
+  "sposobOdbioru": 1,
+  "pozycje": [ { "danieId": 9, "ilosc": 1 } ]
+}
+
+###
+
+# Tekst zamiast liczby: 400, ale komunikat jest po angielsku, bo Api nie odczyta JSON-a.
+POST {{Restauracja.Api_HostAddress}}/api/zamowienia
+Content-Type: application/json
+
+{
+  "imieKlienta": "Tomek",
+  "sposobOdbioru": 1,
+  "pozycje": [ { "danieId": 1, "ilosc": "dwa" } ]
+}
+
+###
+
 # Wpisz kod zwrócony przez POST. Małe litery też działają.
 GET {{Restauracja.Api_HostAddress}}/api/zamowienia/ABC234
 Accept: application/json
@@ -157,6 +364,39 @@ Content-Type: application/json
 
 {
   "email": "klient@przystole.test",
+  "password": "Przyklad1!"
+}
+
+###
+
+# Niepoprawny e-mail: 400.
+POST {{Restauracja.Api_HostAddress}}/api/konto/rejestracja
+Content-Type: application/json
+
+{
+  "email": "klient.przystole.test",
+  "password": "Przyklad1!"
+}
+
+###
+
+# Słabe hasło: 400 z listą tego, czego w nim brakuje.
+POST {{Restauracja.Api_HostAddress}}/api/konto/rejestracja
+Content-Type: application/json
+
+{
+  "email": "nowy@przystole.test",
+  "password": "abc"
+}
+
+###
+
+# Nie ma takiego konta: 401.
+POST {{Restauracja.Api_HostAddress}}/api/konto/login?useCookies=true
+Content-Type: application/json
+
+{
+  "email": "nieznany@przystole.test",
   "password": "Przyklad1!"
 }
 
