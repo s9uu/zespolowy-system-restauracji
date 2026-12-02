@@ -38,12 +38,17 @@ public class ZamowieniaController : ControllerBase
             return BadRequest("Koszyk jest pusty.");
 
         // Najpierw sprawdzamy każdą ilość, a dopiero potem łączymy to samo danie w jedną pozycję.
-        if (nowe.Pozycje.Any(p => p.Ilosc < 1))
-            return BadRequest("Ilość każdego dania musi wynosić co najmniej 1.");
+        // null przy ręcznie wysłanym "pozycje": [null] - bez tego byłby błąd 500.
+        if (nowe.Pozycje.Any(p => p == null || p.Ilosc < 1 || p.Ilosc > 20))
+            return BadRequest("Ilość każdego dania musi wynosić od 1 do 20.");
 
         var ilosci = new Dictionary<int, int>();
         foreach (var pozycja in nowe.Pozycje)
             ilosci[pozycja.DanieId] = ilosci.GetValueOrDefault(pozycja.DanieId) + pozycja.Ilosc;
+
+        // To samo danie w kilku pozycjach sprawdzamy jeszcze raz po zsumowaniu.
+        if (ilosci.Values.Any(i => i > 20))
+            return BadRequest("Ilość każdego dania musi wynosić od 1 do 20.");
 
         var idDan = ilosci.Keys.ToList();
         var dania = baza.Dania.Where(d => idDan.Contains(d.Id)).ToList();

@@ -98,6 +98,14 @@ public class AdminController : ControllerBase
         if (dane.Cena <= 0)
             return "Cena musi być większa od zera.";
 
+        // Łapie literówki, np. 1500 zamiast 15.00.
+        if (dane.Cena > 1000)
+            return "Cena może wynosić najwyżej 1000 zł.";
+
+        // Cena jest w złotych i groszach, więc najwyżej dwa miejsca po przecinku.
+        if (dane.Cena != Math.Round(dane.Cena, 2))
+            return "Cena może mieć najwyżej dwa miejsca po przecinku.";
+
         if (!baza.Kategorie.Any(k => k.Id == dane.KategoriaId))
             return "Nie ma takiej kategorii.";
 
