@@ -125,6 +125,11 @@ Accept: application/json
 
 ###
 
+GET {{Restauracja.Api_HostAddress}}/api/zamowienia/moje
+Accept: application/json
+
+###
+
 GET {{Restauracja.Api_HostAddress}}/api/kuchnia/zamowienia
 Accept: application/json
 

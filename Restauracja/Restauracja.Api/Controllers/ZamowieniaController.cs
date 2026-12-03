@@ -1,4 +1,6 @@
+using System.Security.Claims;
 using System.Security.Cryptography;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Restauracja.Api.Baza;
@@ -55,7 +57,8 @@ public class ZamowieniaController : ControllerBase
             ImieKlienta = imie,
             SposobOdbioru = nowe.SposobOdbioru.Value,
             Status = StatusZamowienia.Nowe,
-            Oplacone = false
+            Oplacone = false,
+            UzytkownikId = User.FindFirstValue(ClaimTypes.NameIdentifier)
         };
 
         foreach (var (danieId, ilosc) in ilosci)
@@ -100,6 +103,21 @@ public class ZamowieniaController : ControllerBase
             return NotFound("Nie ma takiego zamówienia.");
 
         return NaDto(zamowienie);
+    }
+
+    [Authorize]
+    [HttpGet("moje")]
+    public List<ZamowienieDto> PobierzMoje()
+    {
+        var uzytkownikId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        var zamowienia = baza.Zamowienia
+            .Include(z => z.Pozycje)
+            .Where(z => z.UzytkownikId == uzytkownikId)
+            .OrderByDescending(z => z.DataZlozenia)
+            .ToList();
+
+        return zamowienia.Select(NaDto).ToList();
     }
 
     // Losujemy, dopóki nie trafimy na kod, którego jeszcze nie ma w bazie.
