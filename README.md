@@ -61,7 +61,7 @@ Co zyskuje każdy użytkownik:
 
 ## MVP
 
-Gotowe MVP pokażemy **11.12.2026**.
+Gotowe MVP pokażemy **14.12.2026**.
 
 W MVP są:
 
@@ -87,11 +87,11 @@ Scrum, sprinty tygodniowe od 16.11, przegląd na koniec każdego sprintu.
 | Sprint 1 | 30.10–12.11.2026 | baza danych, menu, koszyk | 16.11.2026 |
 | Sprint 2 | 13.11–22.11.2026 | składanie zamówienia, status, panel kuchni | 23.11.2026 |
 | Sprint 3 | 23.11–29.11.2026 | logowanie i role, zarządzanie menu | 30.11.2026 |
-| Sprint 4 | 30.11–06.12.2026 | panele chronione rolami, konto klienta i historia zamówień | 07.12.2026 (gotowe MVP) |
+| Sprint 4 | 30.11–06.12.2026 | panele chronione rolami, konto klienta i historia zamówień | 14.12.2026 (razem ze Sprintem 5) |
 | Sprint 5 | 07.12–13.12.2026 | płatność online przez Stripe (tryb testowy), poprawki | 14.12.2026 |
 | Sprint 6 | 14.12–20.12.2026 | testy, dokumentacja, pitch deck | 21.12.2026 (oddanie) |
 
-Kamienie milowe: **16.10.2026** plan projektu, **07.12.2026** gotowe MVP, **21.12.2026** oddanie systemu.
+Kamienie milowe: **16.10.2026** plan projektu, **14.12.2026** gotowe MVP, **21.12.2026** oddanie systemu.
 
 ### Wykres Gantta
 
@@ -113,7 +113,7 @@ gantt
 
     section Kamienie milowe
     Plan projektu      : milestone, 2026-10-16, 0d
-    Gotowe MVP         : milestone, 2026-12-07, 0d
+    Gotowe MVP         : milestone, 2026-12-14, 0d
     Oddanie systemu    : milestone, 2026-12-21, 0d
 ```
 
