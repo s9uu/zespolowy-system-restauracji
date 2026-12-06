@@ -75,7 +75,7 @@
 
                             <span>godz. @order.DataZlozenia.ToString("HH:mm")</span>
 
-                            <strong>#@order.Kod</strong>
+                            <strong>@order.Kod</strong>
                         </div>
 
                         <div class="order-items">
@@ -99,7 +99,7 @@
                         <div class="status-column">
                             <span class="status-badge @GetStatusClass(order.Status)">
                                 <span class="status-dot"></span>
-                                @GetStatusLabel(order.Status)
+                                @Nazwy.PoPolsku(order.Status)
                             </span>
 
                             @if (order.Status != StatusZamowienia.Wydane)
@@ -199,18 +199,6 @@
             return "zamówienia";
 
         return "zamówień";
-    }
-
-    private static string GetStatusLabel(StatusZamowienia status)
-    {
-        return status switch
-        {
-            StatusZamowienia.Nowe => "Nowe",
-            StatusZamowienia.WPrzygotowaniu => "W przygotowaniu",
-            StatusZamowienia.Gotowe => "Gotowe do odbioru",
-            StatusZamowienia.Wydane => "Wydane",
-            _ => "Nieznany status"
-        };
     }
 
     private static string GetStatusClass(StatusZamowienia status)
