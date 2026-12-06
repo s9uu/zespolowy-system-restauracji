@@ -1,9 +1,11 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Restauracja.Api.Baza;
 using Restauracja.Shared;
 
 namespace Restauracja.Api.Controllers;
 
+[Authorize(Roles = "Pracownik,Administrator")]
 [ApiController]
 [Route("api/kuchnia/zamowienia")]
 public class KuchniaController : ControllerBase
