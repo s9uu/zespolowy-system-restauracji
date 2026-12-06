@@ -344,14 +344,22 @@
             {
                 var responseText = await response.Content.ReadAsStringAsync();
 
-                try
-                {
-                    ErrorMessage = JsonSerializer.Deserialize<string>(responseText)
-                                   ?? "Nie udało się złożyć zamówienia.";
-                }
-                catch (JsonException)
+                if (string.IsNullOrWhiteSpace(responseText))
                 {
                     ErrorMessage = "Nie udało się złożyć zamówienia. Spróbuj ponownie.";
+                }
+                else
+                {
+                    try
+                    {
+                        ErrorMessage = JsonSerializer.Deserialize<string>(responseText)
+                                       ?? responseText;
+                    }
+                    catch (JsonException)
+                    {
+                        // API zwróciło zwykły tekst zamiast JSON.
+                        ErrorMessage = responseText;
+                    }
                 }
 
                 return;

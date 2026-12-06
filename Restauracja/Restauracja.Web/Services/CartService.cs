@@ -8,6 +8,7 @@ namespace Restauracja.Web.Services
     public class CartService
     {
         private readonly Dictionary<int, int> items = new Dictionary<int, int>();
+        public const int MaxQuantityPerDish = 20;
 
         public event Action? OnChange;
 
@@ -27,9 +28,16 @@ namespace Restauracja.Web.Services
                 return;
 
             if (items.ContainsKey(dish.Id))
+            {
+                if (items[dish.Id] >= MaxQuantityPerDish)
+                    return;
+
                 items[dish.Id]++;
+            }
             else
+            {
                 items.Add(dish.Id, 1);
+            }
 
             NotifyStateChanged();
         }
@@ -37,6 +45,9 @@ namespace Restauracja.Web.Services
         public void ChangeQuantity(int id, int change)
         {
             if (!items.ContainsKey(id))
+                return;
+
+            if (change > 0 && items[id] + change > MaxQuantityPerDish)
                 return;
 
             items[id] += change;
