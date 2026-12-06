@@ -107,6 +107,10 @@
                                 </td>
                                 <td>
                                     <div class="actions">
+                                        <button class="edit-button"
+                                                @onclick="() => Edytuj(d)">
+                                            Edytuj
+                                        </button>
                                         <button class="delete-button"
                                                 @onclick="() => Usun(d)">
                                             Usuń
@@ -126,6 +130,73 @@
 
     </section>
 
+    <section class="dish-form-card">
+
+        <div class="form-heading">
+            <h2>@(edytowaneId == null ? "Dodaj danie" : "Edytuj danie")</h2>
+            <p>@(edytowaneId == null ? "Uzupełnij informacje o nowej pozycji menu." : "Zmień informacje o wybranej pozycji menu.")</p>
+        </div>
+
+        <div class="form-grid">
+            <div class="field">
+                <label for="nazwa">Nazwa dania</label>
+                <input id="nazwa" type="text" placeholder="Np. Pierogi z mięsem"
+                       @bind="formularz.Nazwa" />
+            </div>
+
+            <div class="field">
+                <label for="kategoria">Kategoria</label>
+                <select id="kategoria" @bind="formularz.KategoriaId">
+                    @foreach (var k in kategorie)
+                    {
+                        <option value="@k.Id">@k.Nazwa</option>
+                    }
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="cena">Cena (zł)</label>
+                <input id="cena" type="number" step="0.01" min="0" placeholder="0.00"
+                       @bind="formularz.Cena" />
+            </div>
+
+            <div class="field">
+                <label for="porcja">Porcja</label>
+                <input id="porcja" type="text" placeholder="Np. 350 g"
+                       @bind="formularz.Porcja" />
+            </div>
+
+            <div class="field wide">
+                <label for="opis">Opis</label>
+                <textarea id="opis" rows="3" placeholder="Opis dania..."
+                          @bind="formularz.Opis"></textarea>
+            </div>
+
+            <div class="field wide">
+                <label for="zdjecie">Adres zdjęcia</label>
+                <input id="zdjecie" type="text" placeholder="img/pierogi.jpg"
+                       @bind="formularz.ZdjecieUrl" />
+            </div>
+        </div>
+
+        @if (!string.IsNullOrEmpty(FormErrorMessage))
+        {
+            <div class="error-message">
+                @FormErrorMessage
+            </div>
+        }
+
+        <div class="form-buttons">
+            <button class="cancel-button" @onclick="WyczyscFormularz">
+                Anuluj
+            </button>
+            <button class="save-button" @onclick="ZapiszDanie" disabled="@zapisywanie">
+                Zapisz danie
+            </button>
+        </div>
+
+    </section>
+
 </div>
 
 @code {
@@ -133,12 +204,36 @@
     private bool IsLoading = true;
     private string ErrorMessage = "";
 
+    private List<KategoriaDto> kategorie = new();
+    private FormularzDania formularz = new();
+    private int? edytowaneId;
+    private string FormErrorMessage = "";
+    private bool zapisywanie;
+
     private readonly CultureInfo kultura =
         CultureInfo.GetCultureInfo("pl-PL");
 
     protected override async Task OnInitializedAsync()
     {
+        await PobierzKategorie();
         await Pobierz();
+    }
+
+    private async Task PobierzKategorie()
+    {
+        try
+        {
+            kategorie = await Http.GetFromJsonAsync<List<KategoriaDto>>("api/menu/kategorie")
+                        ?? new List<KategoriaDto>();
+
+            // Na start zaznaczamy pierwszą kategorię, tak jak w makiecie.
+            if (kategorie.Count > 0)
+                formularz.KategoriaId = kategorie[0].Id;
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
     }
 
     private async Task Pobierz()
@@ -203,5 +298,97 @@
         }
 
         await Pobierz();
+    }
+
+    private void Edytuj(DanieDto d)
+    {
+        edytowaneId = d.Id;
+        FormErrorMessage = "";
+        formularz = new FormularzDania
+        {
+            Nazwa = d.Nazwa,
+            KategoriaId = d.KategoriaId,
+            Cena = d.Cena,
+            Opis = d.Opis,
+            Porcja = d.Porcja,
+            ZdjecieUrl = d.ZdjecieUrl
+        };
+    }
+
+    private void WyczyscFormularz()
+    {
+        edytowaneId = null;
+        FormErrorMessage = "";
+        formularz = new FormularzDania();
+
+        if (kategorie.Count > 0)
+            formularz.KategoriaId = kategorie[0].Id;
+    }
+
+    private async Task ZapiszDanie()
+    {
+        FormErrorMessage = "";
+
+        // Bez nazwy i z ceną 0 lub mniejszą formularz niczego nie wysyła.
+        if (string.IsNullOrWhiteSpace(formularz.Nazwa))
+        {
+            FormErrorMessage = "Podaj nazwę dania.";
+            return;
+        }
+
+        if (formularz.Cena == null || formularz.Cena <= 0)
+        {
+            FormErrorMessage = "Cena musi być większa od zera.";
+            return;
+        }
+
+        var dane = new DanieZapisDto
+        {
+            Nazwa = formularz.Nazwa,
+            KategoriaId = formularz.KategoriaId,
+            Cena = formularz.Cena.Value,
+            Opis = formularz.Opis,
+            Porcja = formularz.Porcja,
+            ZdjecieUrl = formularz.ZdjecieUrl
+        };
+
+        zapisywanie = true;
+
+        try
+        {
+            var odp = edytowaneId == null
+                ? await Http.PostAsJsonAsync("api/admin/dania", dane)
+                : await Http.PutAsJsonAsync($"api/admin/dania/{edytowaneId}", dane);
+
+            if (odp.IsSuccessStatusCode)
+            {
+                WyczyscFormularz();
+                await Pobierz();
+            }
+            else
+            {
+                // Pokazujemy komunikat z Api, np. „Nie ma takiej kategorii.”.
+                FormErrorMessage = await odp.Content.ReadAsStringAsync();
+            }
+        }
+        catch (Exception ex)
+        {
+            FormErrorMessage = ex.Message;
+        }
+        finally
+        {
+            zapisywanie = false;
+        }
+    }
+
+    // Cena jako decimal?, żeby puste pole pokazywało podpowiedź 0.00, a nie zero.
+    private class FormularzDania
+    {
+        public string Nazwa { get; set; } = "";
+        public int KategoriaId { get; set; }
+        public decimal? Cena { get; set; }
+        public string Opis { get; set; } = "";
+        public string Porcja { get; set; } = "";
+        public string ZdjecieUrl { get; set; } = "";
     }
 }
