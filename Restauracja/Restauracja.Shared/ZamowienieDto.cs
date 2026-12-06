@@ -8,6 +8,7 @@ public class ZamowienieDto
     public SposobOdbioru SposobOdbioru { get; set; }
     public StatusZamowienia Status { get; set; }
     public decimal Kwota { get; set; }
+    public bool Oplacone { get; set; }
     public List<PozycjaZamowieniaDto> Pozycje { get; set; } = new();
 }
 

@@ -141,7 +141,7 @@ public class ZamowieniaController : ControllerBase
         return kod;
     }
 
-    // Bez imienia i pola "opłacone", bo to widzi klient.
+    // Bez imienia, bo to widzi klient.
     private static ZamowienieDto NaDto(Zamowienie zamowienie)
     {
         return new ZamowienieDto
@@ -151,6 +151,7 @@ public class ZamowieniaController : ControllerBase
             SposobOdbioru = zamowienie.SposobOdbioru,
             Status = zamowienie.Status,
             Kwota = zamowienie.Kwota,
+            Oplacone = zamowienie.Oplacone,
             Pozycje = zamowienie.Pozycje
                 .Select(p => new PozycjaZamowieniaDto
                 {
