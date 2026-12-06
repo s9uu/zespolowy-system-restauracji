@@ -1,10 +1,11 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Restauracja.Api.Baza;
 using Restauracja.Shared;
 
 namespace Restauracja.Api.Controllers;
 
-// Bez [Authorize], bo blokadę dla administratora dodajemy w Sprincie 4.
+[Authorize(Roles = "Administrator")]
 [ApiController]
 [Route("api/admin/dania")]
 public class AdminController : ControllerBase
