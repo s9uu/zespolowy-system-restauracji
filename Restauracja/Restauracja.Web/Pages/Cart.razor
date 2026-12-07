@@ -81,6 +81,7 @@
                                                 <span>@item.Value</span>
 
                                                 <button type="button"
+                                                        disabled="@(item.Value >= CartService.MaxQuantityPerDish)"
                                                         @onclick="() => ChangeQuantity(danie.Id, 1)">
                                                     +
                                                 </button>

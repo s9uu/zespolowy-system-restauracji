@@ -1,0 +1,220 @@
+﻿@page "/historia"
+@using System.Globalization
+@using System.Net
+@using System.Net.Http.Json
+@using System.Text.Json
+@using Microsoft.AspNetCore.Authorization
+@using Restauracja.Shared
+@attribute [Authorize]
+
+@inject HttpClient Http
+@inject NavigationManager Navigation
+
+<PageTitle>Historia zamówień | Przy Stole</PageTitle>
+
+<main class="page-shell">
+    <header class="intro">
+        <div class="intro-copy">
+            <h1>Historia zamówień</h1>
+            <p class="description">
+                Twoje wcześniejsze zamówienia - wszystkie pozycje, kwoty i statusy w jednym miejscu.
+            </p>
+        </div>
+    </header>
+
+    <section class="order-history" aria-labelledby="orders-heading">
+        <div class="section-heading">
+            <div class="section-title">
+                <h2 id="orders-heading">Twoje wcześniejsze zamówienia</h2>
+
+                @if (!isLoading && !hasError)
+                {
+                    <span>@Orders.Count @GetOrderCountLabel(Orders.Count)</span>
+                }
+            </div>
+
+            <span>Od najnowszych</span>
+        </div>
+
+        @if (isLoading)
+        {
+            <div class="loading">
+                Ładowanie historii zamówień...
+            </div>
+        }
+        else if (hasError)
+        {
+            <div class="message error-message">
+                @ErrorMessage
+            </div>
+        }
+        else if (Orders.Count == 0)
+        {
+            <div class="empty-history">
+                <h3>Nie masz jeszcze żadnych zamówień</h3>
+                <p>Gdy złożysz pierwsze zamówienie, pojawi się ono tutaj.</p>
+            </div>
+        }
+        else
+        {
+            <div class="orders-table">
+                <div class="table-heading" aria-hidden="true">
+                    <span>Data i numer zamówienia</span>
+                    <span>Pozycje zamówienia</span>
+                    <span>Kwota</span>
+                    <span>Status</span>
+                </div>
+
+                @foreach (var order in Orders)
+                {
+                    <article class="order-row" @key="order.Kod">
+                        <div class="order-meta">
+                            <time datetime="@order.DataZlozenia.ToString("yyyy-MM-ddTHH:mm:ss")">
+                                @order.DataZlozenia.ToString("dd.MM.yyyy")
+                            </time>
+
+                            <span>godz. @order.DataZlozenia.ToString("HH:mm")</span>
+
+                            <strong>@order.Kod</strong>
+                        </div>
+
+                        <div class="order-items">
+                            @foreach (var item in order.Pozycje)
+                            {
+                                <div class="order-item" @key="item">
+                                    <span class="quantity">@item.Ilosc ×</span>
+                                    <span class="item-name">@item.NazwaDania</span>
+                                    <span class="unit-price">
+                                        @FormatPrice(item.CenaDania) / szt.
+                                    </span>
+                                    <span class="line-price">
+                                        @FormatPrice(item.CenaDania * item.Ilosc)
+                                    </span>
+                                </div>
+                            }
+                        </div>
+
+                        <strong class="total">@FormatPrice(order.Kwota)</strong>
+
+                        <div class="status-column">
+                            <span class="status-badge @GetStatusClass(order.Status)">
+                                <span class="status-dot"></span>
+                                @Nazwy.PoPolsku(order.Status)
+                            </span>
+
+                            @if (order.Status != StatusZamowienia.Wydane)
+                            {
+                                <button type="button"
+                                        @onclick="() => ShowStatus(order.Kod)">
+                                    Sprawdź status
+                                </button>
+                            }
+                        </div>
+                    </article>
+                }
+            </div>
+
+            <footer class="list-footer">
+                <span>Wyświetlono wszystkie Twoje wcześniejsze zamówienia.</span>
+                <span>Ceny zawierają podatek VAT.</span>
+            </footer>
+        }
+    </section>
+</main>
+
+@code {
+    private List<ZamowienieDto> Orders = new();
+
+    private bool isLoading = true;
+    private bool hasError = false;
+
+    private string ErrorMessage = "";
+
+    private static readonly CultureInfo PolishCulture =
+        CultureInfo.GetCultureInfo("pl-PL");
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadOrders();
+    }
+
+    private async Task LoadOrders()
+    {
+        isLoading = true;
+        hasError = false;
+        ErrorMessage = "";
+
+        try
+        {
+            using var response = await Http.GetAsync("api/zamowienia/moje");
+
+            if (response.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                hasError = true;
+                ErrorMessage = "Musisz się zalogować, aby zobaczyć historię zamówień.";
+                return;
+            }
+
+            if (!response.IsSuccessStatusCode)
+            {
+                hasError = true;
+                ErrorMessage = "Nie udało się pobrać historii zamówień. Spróbuj ponownie później.";
+                return;
+            }
+
+            var orders = await response.Content.ReadFromJsonAsync<List<ZamowienieDto>>();
+
+            Orders = orders?
+                .OrderByDescending(order => order.DataZlozenia)
+                .ToList() ?? new List<ZamowienieDto>();
+        }
+        catch (HttpRequestException)
+        {
+            hasError = true;
+            ErrorMessage = "Nie udało się połączyć z serwerem.";
+        }
+        catch (JsonException)
+        {
+            hasError = true;
+            ErrorMessage = "Otrzymano nieprawidłowe dane z serwera.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private static string FormatPrice(decimal price)
+    {
+        return price.ToString("C", PolishCulture);
+    }
+
+    private static string GetOrderCountLabel(int count)
+    {
+        if (count == 1)
+            return "zamówienie";
+
+        if (count % 10 >= 2 && count % 10 <= 4 &&
+            (count % 100 < 12 || count % 100 > 14))
+            return "zamówienia";
+
+        return "zamówień";
+    }
+
+    private static string GetStatusClass(StatusZamowienia status)
+    {
+        return status switch
+        {
+            StatusZamowienia.Nowe => "in-progress",
+            StatusZamowienia.WPrzygotowaniu => "in-progress",
+            StatusZamowienia.Gotowe => "ready",
+            StatusZamowienia.Wydane => "collected",
+            _ => "unknown"
+        };
+    }
+
+    private void ShowStatus(string orderCode)
+    {
+        Navigation.NavigateTo($"/status/{Uri.EscapeDataString(orderCode)}");
+    }
+}
