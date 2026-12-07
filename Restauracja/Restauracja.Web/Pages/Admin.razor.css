@@ -245,6 +245,119 @@ tbody tr:last-child td {
     color: #a33c2b;
 }
 
+.edit-button {
+    border: 1px solid #eadfd5;
+    background: white;
+    color: #66594f;
+}
+
+    .edit-button:hover {
+        background: #faf8f5;
+    }
+
+.dish-form-card {
+    margin-top: 28px;
+    padding: 20px;
+    background: white;
+    border: 1px solid #eadfd5;
+    border-radius: 11px;
+}
+
+.form-heading h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.form-heading p {
+    margin: 6px 0 18px;
+    color: #8b8178;
+    font-size: 12px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 16px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+    .field.wide {
+        grid-column: 1 / -1;
+    }
+
+    .field label {
+        color: #62574e;
+        font-size: 12px;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+        padding: 10px 12px;
+        border: 1px solid #eadfd5;
+        border-radius: 6px;
+        background: white;
+        color: #302820;
+        font: inherit;
+        font-size: 13px;
+    }
+
+        .field input:focus,
+        .field select:focus,
+        .field textarea:focus {
+            outline: none;
+            border-color: #b84b30;
+        }
+
+    .field textarea {
+        resize: vertical;
+    }
+
+.dish-form-card .error-message {
+    margin: 16px 0 0;
+}
+
+.form-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 18px;
+}
+
+    .form-buttons button {
+        padding: 9px 16px;
+        border-radius: 6px;
+        font-size: 12px;
+        cursor: pointer;
+    }
+
+.cancel-button {
+    border: 1px solid #eadfd5;
+    background: white;
+    color: #66594f;
+}
+
+.save-button {
+    border: none;
+    background: #b84b30;
+    color: white;
+}
+
+    .save-button:hover {
+        background: #963b26;
+    }
+
+    .save-button:disabled {
+        opacity: 0.6;
+        cursor: default;
+    }
+
 @media (max-width: 700px) {
     .admin-page {
         padding: 16px;
@@ -263,5 +376,9 @@ tbody tr:last-child td {
     th,
     td {
         padding: 12px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
     }
 }
