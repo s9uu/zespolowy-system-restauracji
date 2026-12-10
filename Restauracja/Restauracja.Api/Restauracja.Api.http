@@ -424,3 +424,16 @@ Content-Type: application/json
 {}
 
 ###
+
+# Kod nieopłaconego zamówienia z Twojej bazy, wpisz swój.
+@kodPlatnosci = ABC234
+
+# Nieopłacone zamówienie: 200 z adresem płatności Stripe. Bez klucza Stripe:SecretKey w User Secrets: 500 z opisem.
+POST {{Restauracja.Api_HostAddress}}/api/platnosci/{{kodPlatnosci}}
+
+###
+
+# Nie ma takiego zamówienia: 404.
+POST {{Restauracja.Api_HostAddress}}/api/platnosci/ZZZZZZ
+
+###
