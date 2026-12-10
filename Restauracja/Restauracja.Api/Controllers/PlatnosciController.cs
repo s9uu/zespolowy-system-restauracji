@@ -124,7 +124,7 @@ public class PlatnosciController : ControllerBase
         }
         catch (StripeException)
         {
-            return StatusCode(502, "Nie udało się założyć płatności w Stripe. Spróbuj ponownie za chwilę.");
+            return StatusCode(502, "Nie udało się sprawdzić płatności w Stripe. Spróbuj ponownie za chwilę.");
         }
 
         // sesja musi być od tego zamówienia i na tę samą kwotę
