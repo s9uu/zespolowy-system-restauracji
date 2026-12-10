@@ -26,8 +26,17 @@
                     }
                 </NavLink>
 
+                <AuthorizeView Roles="Pracownik,Administrator">
+                    <NavLink class="nav-link" href="kuchnia">Kuchnia</NavLink>
+                </AuthorizeView>
+
+                <AuthorizeView Roles="Administrator">
+                    <NavLink class="nav-link" href="admin">Panel administratora</NavLink>
+                </AuthorizeView>
+
                 <AuthorizeView>
                     <Authorized>
+                        <NavLink class="nav-link" href="historia">Historia zamówień</NavLink>
                         <button class="nav-link" @onclick="Wyloguj">
                             Wyloguj
                         </button>
