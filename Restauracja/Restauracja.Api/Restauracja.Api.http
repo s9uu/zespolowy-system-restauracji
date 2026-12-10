@@ -396,6 +396,17 @@ Content-Type: application/json
 
 ###
 
+# Bez hasła: 400 z listą tego, czego brakuje w haśle.
+POST {{Restauracja.Api_HostAddress}}/api/konto/rejestracja
+Content-Type: application/json
+
+{
+  "email": "bez-hasla@przystole.test",
+  "password": null
+}
+
+###
+
 # Nie ma takiego konta: 401.
 POST {{Restauracja.Api_HostAddress}}/api/konto/login?useCookies=true
 Content-Type: application/json
