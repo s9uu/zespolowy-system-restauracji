@@ -10,6 +10,8 @@ Accept: application/json
 
 ###
 
+# Zarządzanie menu tylko dla administratora: bez logowania każdy przykład z /api/admin/dania da 401, a kody w opisach są po zalogowaniu jako administrator.
+
 # Nowe danie jest od razu dostępne. Api odsyła jego Id.
 POST {{Restauracja.Api_HostAddress}}/api/admin/dania
 Content-Type: application/json
@@ -337,6 +339,7 @@ Accept: application/json
 
 ###
 
+# Kuchnia tylko dla pracownika i administratora: bez logowania każdy przykład z /api/kuchnia da 401.
 GET {{Restauracja.Api_HostAddress}}/api/kuchnia/zamowienia
 Accept: application/json
 
