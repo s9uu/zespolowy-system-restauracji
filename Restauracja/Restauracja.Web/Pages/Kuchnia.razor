@@ -1,5 +1,7 @@
 ﻿@page "/kuchnia"
+@using Microsoft.AspNetCore.Authorization
 @using Restauracja.Shared
+@attribute [Authorize(Roles = "Pracownik,Administrator")]
 @using System.Threading
 @inject HttpClient Http
 @implements IDisposable

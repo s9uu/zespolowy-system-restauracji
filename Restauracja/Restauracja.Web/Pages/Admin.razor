@@ -1,5 +1,7 @@
 ﻿@page "/admin"
+@using Microsoft.AspNetCore.Authorization
 @using Restauracja.Shared
+@attribute [Authorize(Roles = "Administrator")]
 @using System.Globalization
 @inject HttpClient Http
 @inject IJSRuntime JS
@@ -174,7 +176,7 @@
 
             <div class="field wide">
                 <label for="zdjecie">Adres zdjęcia</label>
-                <input id="zdjecie" type="text" placeholder="img/pierogi.jpg"
+                <input id="zdjecie" type="text" placeholder="images/pierogi.jpg"
                        @bind="formularz.ZdjecieUrl" />
             </div>
         </div>
