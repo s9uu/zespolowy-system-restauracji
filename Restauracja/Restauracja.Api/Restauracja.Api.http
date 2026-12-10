@@ -437,3 +437,8 @@ POST {{Restauracja.Api_HostAddress}}/api/platnosci/{{kodPlatnosci}}
 POST {{Restauracja.Api_HostAddress}}/api/platnosci/ZZZZZZ
 
 ###
+
+# Numer sesji cs_test_... z adresu płatności, wpisz swój. Zapłacone w Stripe: 204, niezapłacone: 409.
+POST {{Restauracja.Api_HostAddress}}/api/platnosci/{{kodPlatnosci}}/potwierdz?sesja=cs_test_wpisz_swoj
+
+###
