@@ -24,7 +24,7 @@ public class KontoController : ControllerBase
     public async Task<IActionResult> Rejestracja(RegisterRequest dane)
     {
         var konto = new IdentityUser { UserName = dane.Email, Email = dane.Email };
-        var wynik = await konta.CreateAsync(konto, dane.Password);
+        var wynik = await konta.CreateAsync(konto, dane.Password ?? "");
 
         if (!wynik.Succeeded)
         {
