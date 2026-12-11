@@ -444,6 +444,36 @@
         font-weight: 600;
     }
 
+    .payment-details button {
+        min-height: 44px;
+        width: 100%;
+        margin-top: 6px;
+        padding: 0 18px;
+        border: 0;
+        border-radius: 8px;
+        color: #fff;
+        background: #a7462c;
+        cursor: pointer;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        transition: background 160ms ease;
+    }
+
+        .payment-details button:hover:not(:disabled) {
+            background: #893921;
+        }
+
+        .payment-details button:disabled {
+            cursor: wait;
+            opacity: 0.65;
+        }
+
+        .payment-details button:focus-visible {
+            outline: 2px solid #a7462c;
+            outline-offset: 3px;
+        }
+
 .amount {
     display: flex;
     align-items: baseline;

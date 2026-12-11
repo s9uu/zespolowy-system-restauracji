@@ -193,13 +193,32 @@
                 </div>
 
                     <div class="payment-details">
-                        <h2>Płatność przy odbiorze</h2>
-                        <p>
-                            Zapłacisz gotówką lub kartą w restauracji.
-                        </p>
+                    @if (Order.Oplacone)
+                        {
+                            <h2>Opłacone</h2>
+                            <p>Zamówienie zostało opłacone.</p>
+                        }
+                        else
+                        {
+                            <h2>Oczekuje na płatność</h2>
+                            <p>Możesz opłacić zamówienie online.</p>
+
+                            <button type="button"
+                                    @onclick="PayOnlineAsync"
+                                    disabled="@IsPaying">
+                                @(IsPaying ? "Przekierowywanie..." : "Zapłać online")
+                            </button>
+
+                            @if (!string.IsNullOrWhiteSpace(PaymentError))
+                            {
+                                <p class="error-message" role="alert">
+                                    @PaymentError
+                                </p>
+                            }
+                        }
 
                         <div class="amount">
-                            <span>Do zapłaty</span>
+                            <span>@(Order.Oplacone ? "Zapłacono" : "Do zapłaty")</span>
                             <strong>@FormatPrice(Order.Kwota)</strong>
                         </div>
                     </div>
@@ -234,11 +253,26 @@
         ("Wydane", "Zamówienie zostało odebrane")
     };
 
+    private bool IsPaying { get; set; }
+    private string PaymentError { get; set; } = "";
+    private string? ConfirmedSession { get; set; }
+
+    [SupplyParameterFromQuery(Name = "sesja")]
+    public string? Sesja { get; set; }
+
     protected override async Task OnParametersSetAsync()
     {
         if (!string.IsNullOrWhiteSpace(Kod))
         {
             await LoadOrderAsync();
+
+            if (!string.IsNullOrWhiteSpace(Sesja)
+                && Sesja != ConfirmedSession
+                && Order != null)
+            {
+                ConfirmedSession = Sesja;
+                await ConfirmPaymentAsync();
+            }
         }
         else
         {
@@ -323,5 +357,85 @@
     private string FormatPrice(decimal price)
     {
         return price.ToString("0.00") + " zł";
+    }
+    
+    private async Task PayOnlineAsync()
+    {
+        if (Order == null || Order.Oplacone || IsPaying)
+            return;
+
+        IsPaying = true;
+        PaymentError = "";
+
+        try
+        {
+            var response = await Http.PostAsync(
+                $"api/platnosci/{Uri.EscapeDataString(Order.Kod)}",
+                null);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                var error = await response.Content.ReadAsStringAsync();
+                PaymentError = string.IsNullOrWhiteSpace(error)
+                    ? "Nie udało się rozpocząć płatności."
+                    : error;
+
+                return;
+            }
+
+            var platnosc = await response.Content.ReadFromJsonAsync<PlatnoscDto>();
+
+            if (platnosc == null || string.IsNullOrWhiteSpace(platnosc.Url))
+            {
+                PaymentError = "Nie udało się uzyskać adresu płatności.";
+                return;
+            }
+
+            Navigation.NavigateTo(platnosc.Url, forceLoad: true);
+        }
+        catch (HttpRequestException)
+        {
+            PaymentError = "Nie można połączyć się z serwerem. Spróbuj ponownie.";
+        }
+        catch (Exception)
+        {
+            PaymentError = "Wystąpił nieoczekiwany błąd podczas rozpoczynania płatności.";
+        }
+        finally
+        {
+            IsPaying = false;
+        }
+    }
+
+    private async Task ConfirmPaymentAsync()
+    {
+        try
+        {
+            var response = await Http.PostAsync(
+                $"api/platnosci/{Uri.EscapeDataString(Kod!)}/potwierdz?sesja={Uri.EscapeDataString(Sesja!)}",
+                null);
+
+            if (response.IsSuccessStatusCode)
+            {
+                PaymentError = "";
+                await LoadOrderAsync();
+            }
+            else
+            {
+                var error = await response.Content.ReadAsStringAsync();
+
+                PaymentError = string.IsNullOrWhiteSpace(error)
+                    ? "Nie udało się potwierdzić płatności."
+                    : error;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            PaymentError = "Nie można połączyć się z serwerem podczas potwierdzania płatności.";
+        }
+        catch (Exception)
+        {
+            PaymentError = "Wystąpił nieoczekiwany błąd podczas potwierdzania płatności.";
+        }
     }
 }

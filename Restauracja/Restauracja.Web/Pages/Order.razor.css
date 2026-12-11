@@ -170,20 +170,11 @@
     text-align: right;
 }
 
-.payment-disabled {
-    cursor: not-allowed;
-    background: #f8f6f2;
-    opacity: 0.65;
-}
-
-.coming-soon {
-    margin-left: 6px;
-    padding: 3px 7px;
-    border-radius: 10px;
-    color: #777268;
-    background: #eeeae4;
-    font-size: 10px;
-    font-weight: 600;
+.payment-options > p {
+    margin: 0;
+    color: #666;
+    font-size: 14px;
+    line-height: 1.6;
 }
 
 .basket-total {
