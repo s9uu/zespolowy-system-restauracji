@@ -20,6 +20,9 @@ public class PolskieBledyKont : IdentityErrorDescriber
     public override IdentityError PasswordRequiresNonAlphanumeric() =>
         new() { Code = nameof(PasswordRequiresNonAlphanumeric), Description = "Hasło musi mieć znak specjalny, np. ! albo #." };
 
+    public override IdentityError PasswordRequiresUniqueChars(int uniqueChars) =>
+        new() { Code = nameof(PasswordRequiresUniqueChars), Description = $"Hasło musi mieć różne znaki (co najmniej {uniqueChars})." };
+
     public override IdentityError DuplicateEmail(string email) =>
         new() { Code = nameof(DuplicateEmail), Description = "Konto z tym adresem e-mail już istnieje." };
 
