@@ -183,7 +183,7 @@ Konta, hasła i role daje ASP.NET Core Identity. Rozpisujemy tylko tabele, któr
 | UserId | `string` | Klucz obcy do konta. |
 | RoleId | `string` | Klucz obcy do roli. |
 
-Startowe konta pracownika i administratora dodajemy w danych startowych. Ich haseł nie wpisujemy w kod, bo repozytorium jest publiczne.
+Role Klient, Pracownik i Administrator tworzy Api przy starcie. Na naszych komputerach (tryb Development) tworzy też konta pracownika i administratora. Ich haseł nie wpisujemy w kod, bo repozytorium jest publiczne, są w User Secrets.
 
 **User stories:** US5, US9.
 
