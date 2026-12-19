@@ -59,6 +59,31 @@ Każde hasło musi mieć co najmniej 6 znaków, wielką i małą literę, cyfrę
 
 Konto powstaje tylko raz, więc późniejsza zmiana hasła w User Secrets nie zmienia hasła istniejącego konta. Żeby to zrobić, zatrzymaj aplikację, usuń z folderu Restauracja.Api plik restauracja.db (oraz restauracja.db-shm i restauracja.db-wal, jeśli są) i uruchom ją ponownie. Razem z bazą znikają lokalne zamówienia i konta.
 
+## Płatność online (klucz Stripe w User Secrets)
+
+Płatność online działa przez Stripe w trybie testowym, czyli bez prawdziwych pieniędzy. Api potrzebuje do niej testowego klucza Stripe. Każdy zakłada własne darmowe konto testowe i zapisuje swój klucz w User Secrets, tak jak hasła kont startowych. Klucza nie wrzucamy na GitHuba.
+
+1. Załóż konto na https://dashboard.stripe.com/register. Gdy Stripe zapyta o rodzaj konta, wybierz „Go to sandbox” (tryb testowy), a nie konto do prawdziwych płatności.
+2. W panelu Stripe wejdź w Developers → API keys i skopiuj „Secret key”. Klucz testowy zaczyna się od sk_test_.
+3. Otwórz secrets.json tak samo jak przy kontach startowych i dopisz blok "Stripe". Oba bloki muszą być w jednym nawiasie { }, a między nimi jest przecinek:
+
+```json
+{
+  "KontaStartowe": {
+    "HasloPracownika": "twoje-haslo-1",
+    "HasloAdministratora": "twoje-haslo-2"
+  },
+  "Stripe": {
+    "SecretKey": "sk_test_twoj-klucz"
+  }
+}
+```
+
+4. Zapisz plik (Ctrl+S) i uruchom aplikację jeszcze raz.
+5. Sprawdź płatność: złóż zamówienie, a na stronie statusu kliknij „Zapłać online”. Na stronie Stripe wpisz kartę testową 4242 4242 4242 4242, dowolną przyszłą datę (np. 12/34) i dowolny CVC (np. 123); pozostałe pola wypełnij dowolnie. Po płatności wrócisz na stronę statusu, a zamówienie będzie opłacone.
+
+Bez klucza reszta aplikacji działa normalnie, a po kliknięciu „Zapłać online” strona pokazuje komunikat o braku klucza Stripe:SecretKey. Api przyjmuje tylko klucz testowy (sk_test_), więc z innym kluczem płatność się nie założy.
+
 ## Przed pierwszym commitem
 
 W Visual Studio kliknij Git → Ustawienia → Ustawienia globalne Git i wpisz nazwę użytkownika z GitHuba oraz adres e-mail noreply ze strony https://github.com/settings/emails (wygląda tak: 12345678+login@users.noreply.github.com). Dzięki temu commity od razu liczą się na Twoje konto, a prywatny e-mail nie jest widoczny w repozytorium.
