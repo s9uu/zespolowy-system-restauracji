@@ -1,6 +1,6 @@
 # System zamówień online dla restauracji
 
-Aplikacja internetowa dla małej restauracji. Klient zamawia jedzenie przez stronę i płaci przy odbiorze. Kuchnia widzi zamówienia i zmienia ich status. Właściciel zarządza menu.
+Aplikacja internetowa dla małej restauracji. Klient zamawia jedzenie przez stronę i płaci online albo przy odbiorze. Kuchnia widzi zamówienia i zmienia ich status. Właściciel zarządza menu.
 
 Projekt zespołowy systemu informatycznego, Politechnika Opolska, Wydział Informatyki, semestr zimowy 2026/27, grupa 6.
 
@@ -12,7 +12,7 @@ Restauracja przyjmuje wszystkie zamówienia w jednym miejscu, bez kartek i telef
 
 Co zyskuje każdy użytkownik:
 
-- **Klient:** szybko widzi menu z cenami i zamawia bez dzwonienia. Płaci dopiero przy odbiorze. Wie, kiedy jedzenie jest gotowe, więc nie czeka w kolejce.
+- **Klient:** szybko widzi menu z cenami i zamawia bez dzwonienia. Płaci online kartą albo przy odbiorze. Wie, kiedy jedzenie jest gotowe, więc nie czeka w kolejce.
 - **Kuchnia:** ma jedną czytelną listę zamówień w kolejności złożenia. Status zmienia jednym kliknięciem.
 - **Właściciel:** sam zmienia menu, ceny i dostępność dań. Klienci nie zamawiają dań, których zabrakło.
 
@@ -30,11 +30,12 @@ Co zyskuje każdy użytkownik:
 
 1. **Menu.** Klient widzi dania w kategoriach, z ceną, opisem i zdjęciem. Dania niedostępne są oznaczone.
 2. **Koszyk.** Klient dodaje dania do koszyka i zmienia ich ilość. System liczy łączną kwotę.
-3. **Składanie zamówienia.** Klient wybiera: na miejscu albo na wynos. Płaci przy odbiorze. System sprawdza, czy dania są nadal dostępne.
-4. **Status zamówienia.** Zamówienie ma status, np. nowe, w przygotowaniu, gotowe, wydane. Klient widzi aktualny status.
-5. **Panel kuchni.** Pracownik widzi aktywne zamówienia od najstarszego. Zmienia status jednym kliknięciem. Przy wydaniu oznacza zamówienie jako opłacone.
+3. **Składanie zamówienia.** Klient wybiera: na miejscu albo na wynos. Płaci online albo przy odbiorze. System sprawdza, czy dania są nadal dostępne.
+4. **Status zamówienia.** Zamówienie ma status, np. nowe, w przygotowaniu, gotowe, wydane. Klient widzi aktualny status, także bez konta, po 6-znakowym kodzie zamówienia.
+5. **Panel kuchni.** Pracownik widzi aktywne zamówienia od najstarszego. Zmienia status jednym kliknięciem. Zamówienie wyda dopiero, gdy jest opłacone: przy odbiorze oznacza je ręcznie, a płatność online oznacza je sama.
 6. **Panel administratora.** Właściciel dodaje, edytuje i usuwa dania. Oznacza dania jako dostępne albo niedostępne.
 7. **Konta i logowanie.** Każde konto ma rolę: klient, pracownik albo administrator. Klient widzi listę swoich zamówień.
+8. **Płatność online.** Klient płaci kartą przez Stripe na stronie statusu zamówienia. System sam sprawdza płatność w Stripe i oznacza zamówienie jako opłacone.
 
 ## Wymagania niefunkcjonalne
 
@@ -43,7 +44,7 @@ Co zyskuje każdy użytkownik:
 3. **Prosta obsługa.** Nowy pracownik uczy się obsługi panelu kuchni w 10 minut.
 4. **Bezpieczne hasła.** Hasła jako hash z solą, połączenie przez HTTPS.
 5. **Dostęp według ról.** Panel kuchni widzi tylko pracownik i administrator. Panel administratora widzi tylko administrator.
-6. **Dane osobowe.** System zbiera tylko dane potrzebne do zamówienia: imię, adres e-mail i hasło. Działamy zgodnie z RODO.
+6. **Dane osobowe.** System zbiera tylko dane potrzebne do zamówienia: imię, adres e-mail i hasło. Danych karty nie zapisujemy, płatność obsługuje Stripe. Działamy zgodnie z RODO.
 
 ## User stories
 
@@ -58,10 +59,11 @@ Co zyskuje każdy użytkownik:
 | US7 | Jako pracownik kuchni chcę jednym kliknięciem zmieniać status zamówienia, a przy wydaniu oznaczać je jako opłacone, aby klient wiedział, na jakim etapie jest jego jedzenie, a restauracja wiedziała, które zamówienia są rozliczone. | WB3, WB6 | 2 |
 | US8 | Jako właściciel chcę dodawać, edytować i usuwać dania oraz oznaczać je jako niedostępne, aby menu zgadzało się z tym, co kuchnia może przygotować. | WB5 | 3 |
 | US9 | Jako właściciel chcę, aby panele kuchni i administratora były dostępne tylko dla kont z odpowiednią rolą, aby klient nie mógł zmieniać zamówień ani menu. | WB7 | 3 |
+| US10 | Jako klient chcę zapłacić za zamówienie online kartą, aby przy odbiorze tylko odebrać jedzenie. | WB6 | 5 |
 
 ## MVP
 
-Gotowe MVP pokażemy **14.12.2026**.
+MVP pokazaliśmy **14.12.2026**.
 
 W MVP są:
 
@@ -73,7 +75,7 @@ W MVP są:
 - logowanie z rolami: klient, pracownik, administrator,
 - konto klienta z listą jego zamówień.
 
-**Rozszerzenia**, jeśli starczy czasu: płatność online przez Stripe (tryb testowy), raport sprzedaży.
+**Rozszerzenie** ze Sprintu 5: płatność online przez Stripe w trybie testowym (US10). Raportu sprzedaży nie robimy.
 
 **Poza zakresem:** dostawa do domu, kody SMS przy logowaniu.
 
@@ -89,7 +91,8 @@ Scrum, sprinty tygodniowe od 16.11, przegląd na koniec każdego sprintu.
 | Sprint 3 | 23.11–29.11.2026 | logowanie i role, zarządzanie menu | 30.11.2026 |
 | Sprint 4 | 30.11–06.12.2026 | panele chronione rolami, konto klienta i historia zamówień | 14.12.2026 (razem ze Sprintem 5) |
 | Sprint 5 | 07.12–13.12.2026 | płatność online przez Stripe (tryb testowy), poprawki | 14.12.2026 |
-| Sprint 6 | 14.12–20.12.2026 | testy, dokumentacja, pitch deck | 21.12.2026 (oddanie) |
+| Sprint 6 | 14.12–20.12.2026 | README, instrukcja instalacji, pitch deck | 21.12.2026 (oddanie) |
+| Rezerwa | 07.01–25.01.2027 | testy cudzych części, poprawki, obrona | 11.01, 18.01, 25.01.2027 |
 
 Kamienie milowe: **16.10.2026** plan projektu, **14.12.2026** gotowe MVP, **21.12.2026** oddanie systemu.
 
@@ -119,7 +122,7 @@ gantt
 
 ## Zadania
 
-Tablica zadań w GitHub Projects: (https://github.com/users/s9uu/projects/2), zatytułowana **Backlog**
+Tablica zadań w GitHub Projects: [Backlog](https://github.com/users/s9uu/projects/2)
 
 Tablica jest publiczna. Ma kolumny: Do zrobienia, W trakcie i Zrobione. Taski zostały podzielone na kategorie, odpowiednio zaetykietowane i opisane.
 
@@ -137,16 +140,19 @@ Listę uzupełniamy, gdy AI pomaga w nowym obszarze.
 
 | Osoba | Rola w Scrumie | Część techniczna |
 |---|---|---|
-| Maciej Poczkajski | Product Owner, Developer | backend: baza danych, statusy zamówień, logowanie i role |
+| Maciej Poczkajski | Product Owner, Developer | backend: baza danych, statusy zamówień, logowanie i role, potwierdzanie płatności |
 | Mariia Merenkova | Scrum Master, Developer | frontend: wygląd aplikacji, panel kuchni, panel administratora; harmonogram |
-| Krzysztof Kozielski | Developer | backend: menu, koszyk, zamówienia, zarządzanie menu |
-| Fabian Puchała | Developer | frontend: strony dla klienta (menu, koszyk, zamówienie, status, konto); repozytorium i tablica zadań |
+| Krzysztof Kozielski | Developer | backend: menu, zamówienia, zarządzanie menu, zakładanie płatności Stripe |
+| Fabian Puchała | Developer | frontend: strony dla klienta (menu, koszyk, zamówienie, status, konto, płatność online); repozytorium i tablica zadań |
 
 ## Technologia
 
 - backend: ASP.NET Core Web API
 - frontend: Blazor WebAssembly
 - baza danych: SQLite przez Entity Framework Core
+- konta i role: ASP.NET Core Identity
+- płatność online: Stripe w trybie testowym, klucz poza repozytorium (User Secrets)
 - wszystko w C#, dwie osobne aplikacje w jednym rozwiązaniu
 - instrukcja instalacji i uruchomienia: [instalacja.md](instalacja.md)
 - model danych z diagramem ERD: [model-danych.md](model-danych.md)
+- makiety ekranów: [makiety](makiety)
