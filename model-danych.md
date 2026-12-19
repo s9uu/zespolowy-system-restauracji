@@ -1,13 +1,13 @@
 # Model danych
 
-Model danych MVP: baza SQLite przez Entity Framework Core. Bez płatności online i dostawy. Płatność online przez Stripe w trybie testowym dojdzie w Sprincie 4.
+Model danych MVP: baza SQLite przez Entity Framework Core. Bez dostawy. Płatność online przez Stripe w trybie testowym doszła w Sprincie 5 bez zmian w bazie.
 
 ## Skąd ten model
 
 Punkt wyjścia to słownik danych z naszego projektu z Inżynierii oprogramowania (magazyny D1 Zamówienia, D2 Menu i D5 Użytkownicy). Uprościliśmy go do MVP:
 
 - Bez dostawy. Sposób odbioru ma tylko dwie wartości: na miejscu i na wynos.
-- Bez płatności online. Zamiast magazynu D6 Płatności jest jedno pole `Oplacone` w zamówieniu.
+- Bez osobnej tabeli płatności. Zamiast magazynu D6 Płatności jest jedno pole `Oplacone` w zamówieniu.
 - Bez SMS. Nie zapisujemy numeru telefonu.
 - Bez rezerwacji (D3) i opinii (D4), więc nie ma też numeru stolika.
 - Konta, hasła i role daje ASP.NET Core Identity. Z danych użytkownika zostają e-mail, hasło (jako skrót z solą) i rola.
@@ -133,7 +133,7 @@ Jedno zamówienie klienta, od złożenia do wydania.
 | SposobOdbioru | `SposobOdbioru` | Na miejscu albo na wynos. |
 | Status | `StatusZamowienia` | Aktualny status. Nowe zamówienie ma status Nowe. |
 | Kwota | `decimal` | Łączna kwota, liczona przez Api przy złożeniu. |
-| Oplacone | `bool` | Na początku false. Pracownik ustawia true przy wydaniu. |
+| Oplacone | `bool` | Na początku false. Ustawia je pracownik w kuchni albo samo Api po płatności online. |
 | UzytkownikId | `string?` | Klucz obcy do konta klienta. Puste, gdy zamawia gość. |
 
 Kod zamiast `Id`, bo kolejne numery łatwo zgadnąć i zobaczyć cudze zamówienie.
@@ -217,13 +217,11 @@ EF Core zapisuje enum w bazie jako liczbę, więc nie zmieniamy kolejności wart
 
 - Sprint 1 (zadanie 1.1, Maciej): Kategoria, Danie, Zamowienie, PozycjaZamowienia i oba enumy, pierwsza migracja i dane startowe (kategorie i przykładowe menu).
 - Sprint 3 (zadania 3.1 i 3.4): tabele Identity i pole `UzytkownikId` w zamówieniu. Wcześniej wszystkie zamówienia są zamówieniami gościa.
-- Sprint 4 (zadanie 4.1): pola dla Stripe.
+- Sprint 5: płatność Stripe, bez nowych pól w bazie.
 
-## Sprint 4: co dojdzie dla Stripe
+## Płatność Stripe (Sprint 5)
 
-Tylko zarys, szczegóły ustalimy na planowaniu Sprintu 4.
-
-- W tabeli Zamowienie dojdzie pole z identyfikatorem płatności w Stripe, np. `StripeSessionId` (`string?`). Przy płatności przy odbiorze pole jest puste.
-- Może dojść pole ze sposobem płatności (przy odbiorze albo online).
-- Gdy Stripe potwierdzi płatność, Api samo ustawia `Oplacone` na true.
-- Osobnej tabeli płatności nie planujemy.
+- Nie doszło żadne pole ani tabela.
+- Api zakłada płatność w Stripe z kodem zamówienia, a po powrocie klienta samo pobiera ze Stripe tę płatność i ją sprawdza.
+- Gdy płatność się zgadza, Api ustawia `Oplacone` na true.
+- Osobnej tabeli płatności nie ma.
