@@ -120,6 +120,10 @@ gantt
     Oddanie systemu    : milestone, 2026-12-21, 0d
 ```
 
+## Prezentacja
+
+Pitch deck projektu: [Przy_Stole_pitch_deck.pdf](Przy_Stole_pitch_deck.pdf)
+
 ## Zadania
 
 Tablica zadań w GitHub Projects: [Backlog](https://github.com/users/s9uu/projects/2)
